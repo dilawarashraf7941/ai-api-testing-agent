@@ -6,10 +6,10 @@ responses, and produce readable reports.
 
 ## Current status
 
-Phase 2 (OpenAPI ingestion) is implemented. The application exposes `GET /health` and
-`GET /api/v1/specs/inspect`. The inspection endpoint safely accepts an OpenAPI 3.0/3.1 JSON or YAML
-upload, resolves bounded local references, and returns normalized operations. It does **not** call
-an LLM, make outbound HTTP requests, execute tests, or create reports.
+Phase 3 (structured AI test generation) is implemented. In addition to health and specification
+inspection, `POST /api/v1/test-cases/generate` accepts an OpenAPI upload and uses a configured LLM
+to propose strictly validated, declarative test cases. It does **not** execute tests, make target-API
+requests, validate responses, or create reports.
 
 ## Architecture summary
 
@@ -40,6 +40,10 @@ Inspect a specification with a multipart upload:
 curl.exe -X GET http://127.0.0.1:8000/api/v1/specs/inspect `
   -F "file=@tests/fixtures/openapi/valid-3.0.yaml;type=application/yaml"
 ```
+
+Generation requires `LLM_API_KEY` and `LLM_MODEL` environment values. Prompts and generated output
+are bounded, and generated methods remain limited to `GET`, `HEAD`, and `OPTIONS` unless application
+policy explicitly enables state-changing methods.
 
 Run quality checks:
 

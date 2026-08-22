@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     llm_model: str | None = Field(default=None, max_length=200)
     llm_timeout_seconds: float = Field(default=30, gt=0, le=300)
     llm_max_retries: int = Field(default=1, ge=0, le=3)
+    llm_max_prompt_chars: int = Field(default=50_000, ge=1_000, le=100_000)
+    llm_max_response_bytes: int = Field(default=100_000, ge=1_000, le=1_000_000)
 
     http_connect_timeout_seconds: float = Field(default=5, gt=0, le=120)
     http_read_timeout_seconds: float = Field(default=15, gt=0, le=300)
@@ -75,8 +77,8 @@ class Settings(BaseSettings):
             raise ValueError("contains an unsupported HTTP method") from exc
         if len(parsed) != len(set(parsed)):
             raise ValueError("contains duplicate HTTP methods")
-        if HttpMethod.TRACE in parsed:
-            raise ValueError("TRACE is never permitted for execution")
+        if {HttpMethod.TRACE, HttpMethod.CONNECT} & set(parsed):
+            raise ValueError("TRACE and CONNECT are never permitted for execution")
         return ",".join(method.value for method in parsed)
 
     @property

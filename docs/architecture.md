@@ -19,10 +19,15 @@ structure, resolves local JSON Pointer references with depth/cycle/complexity li
 operations into strict Pydantic contracts. It never accesses the network or filesystem to resolve a
 reference.
 
-Future phases will add strict structured test generation, policy-controlled execution,
-deterministic validation, sanitized failure explanations, and report rendering. Pass/fail decisions
-will remain deterministic; an LLM may propose declarative cases and explain sanitized failures but
-will not execute code or override safety policy.
+The generation service sends only minimal normalized operation data through a provider-neutral
+interface. The OpenAI adapter uses the official SDK's Pydantic structured-output parsing. The
+application then validates the serialized provider response again and enforces operation identity,
+relative paths, HTTP methods, assertion types, content safety, and generation limits.
+
+Future phases will add policy-controlled execution, deterministic validation, sanitized failure
+explanations, and report rendering. Pass/fail decisions will remain deterministic; an LLM may
+propose declarative cases and explain sanitized failures but will not execute code or override
+safety policy.
 
 There is no database, frontend, worker, authentication system, or autonomous loop in the MVP
 foundation.

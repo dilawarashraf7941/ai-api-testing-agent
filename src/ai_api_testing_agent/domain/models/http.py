@@ -15,6 +15,7 @@ class HttpMethod(StrEnum):
     PATCH = "PATCH"
     DELETE = "DELETE"
     TRACE = "TRACE"
+    CONNECT = "CONNECT"
 
 
 class HttpRequest(BaseModel):
