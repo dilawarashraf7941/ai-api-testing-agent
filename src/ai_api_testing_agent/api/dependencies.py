@@ -19,6 +19,7 @@ from ai_api_testing_agent.integrations.http.url_validator import (
 )
 from ai_api_testing_agent.integrations.llm.base import LlmProvider
 from ai_api_testing_agent.integrations.llm.openai_provider import OpenAiLlmProvider
+from ai_api_testing_agent.services.report_builder import ReportBuilder
 from ai_api_testing_agent.services.spec_parser import OpenApiInspector
 from ai_api_testing_agent.services.test_executor import TestExecutor
 from ai_api_testing_agent.services.test_generator import TestCaseGenerator
@@ -31,8 +32,20 @@ def get_execution_policy(settings: Annotated[Settings, Depends(get_settings)]) -
 
 def get_redaction_policy(settings: Annotated[Settings, Depends(get_settings)]) -> RedactionPolicy:
     """Build the redaction policy without exposing configured secret values."""
-    secrets = [settings.llm_api_key.get_secret_value()] if settings.llm_api_key else []
+    secrets = []
+    if settings.llm_api_key:
+        secrets.append(settings.llm_api_key.get_secret_value())
+    if settings.target_api_authorization:
+        secrets.append(settings.target_api_authorization.get_secret_value())
     return RedactionPolicy(secret_values=secrets)
+
+
+def get_report_builder(
+    redaction: Annotated[RedactionPolicy, Depends(get_redaction_policy)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ReportBuilder:
+    """Compose stateless reporting with the central redaction policy."""
+    return ReportBuilder(redaction, settings.report_response_excerpt_bytes)
 
 
 def get_openapi_inspector(settings: Annotated[Settings, Depends(get_settings)]) -> OpenApiInspector:

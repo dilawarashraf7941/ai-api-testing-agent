@@ -32,8 +32,14 @@ service consumes that single bounded capture without another request. It checks 
 type and parsing, a deliberately limited OpenAPI response-schema subset, and the fixed assertion
 DSL. Validation never calls an LLM.
 
-Future phases may add sanitized failure explanations and report rendering. Pass/fail decisions
-remain deterministic; an LLM may propose declarative cases and
+The reporting service is a pure, stateless transformation over test cases plus their existing
+execution and validation results. A strict Pydantic model is the canonical representation returned
+as JSON. Markdown is rendered only from that canonical model. Overall status precedence is `ERROR`
+(execution/validation errors or an empty run), `FAIL` (validation failure), `BLOCKED` (blocked with
+no failure/error), then `PASS`. Reports are returned to the caller and are not automatically stored.
+
+Future phases may add sanitized failure explanations. Pass/fail decisions remain deterministic;
+an LLM may propose declarative cases and
 explain sanitized failures but will not execute code or override safety policy.
 
 There is no database, frontend, worker, authentication system, or autonomous loop in the MVP

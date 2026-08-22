@@ -39,7 +39,10 @@ Security controls are domain requirements, not optional implementation details.
 - Untrusted regular expressions have a 256-character limit, reject high-risk constructs, and run
   with a time limit. Schema features that cannot be safely or accurately supported are explicitly
   skipped rather than treated as successful validation.
+- Reporting has no HTTP or LLM dependency and does not persist output. It omits response headers and
+  internal response bodies, reduces targets to credential-free origins, removes configured secret
+  values before truncating excerpts, bounds excerpts again at the report boundary, strips control
+  characters, and replaces traceback-like failure details with a safe message.
 
-Phase 5 adds deterministic response validation. It intentionally contains no AI explanations,
-persistence, or report generation. Tests use an in-process local fixture and fake DNS; they never
-contact the public internet.
+Phase 6 adds canonical JSON and derived Markdown reporting. It intentionally contains no AI
+explanations or persistence. Tests use fixtures and fakes and never contact the public internet.

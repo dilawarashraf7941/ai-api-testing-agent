@@ -6,10 +6,10 @@ responses, and produce readable reports.
 
 ## Current status
 
-Phase 4 (safe API execution) is implemented. `POST /api/v1/test-runs/execute` executes validated
-declarative test cases against an explicitly allowlisted target using server-owned security policy.
-Execution results describe transport outcomes only. The application does **not** evaluate expected
-statuses or assertions, explain failures, persist runs, or create reports.
+Phase 6 (professional reporting) is implemented. Existing execution and deterministic validation
+results can be transformed into a canonical JSON report with `POST /api/v1/test-runs/report` or a
+Markdown rendering of the same model with `POST /api/v1/test-runs/report.md`. Reporting is stateless:
+it does not execute tests, call an LLM, make network requests, or persist reports.
 
 ## Architecture summary
 
@@ -48,6 +48,12 @@ policy explicitly enables state-changing methods.
 Execution is blocked unless the target hostname is present in `ALLOWED_TARGET_HOSTS`. Private or
 loopback fixture targets additionally require a development/test environment and
 `ALLOW_PRIVATE_NETWORKS=true`; production continues to block private destinations.
+
+Report status is deterministic: `ERROR` takes precedence when execution or validation errors exist
+(and is also used for an empty run), followed by `FAIL` for validation failures, `BLOCKED` for
+otherwise blocked tests, and `PASS` when every reported test passed. Target URLs are reduced to
+origins without credentials, response excerpts are redacted and bounded, and transport headers are
+never copied into reports. Markdown is a view of the canonical JSON model, not a second report model.
 
 Run quality checks:
 
