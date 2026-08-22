@@ -5,8 +5,8 @@ Security controls are domain requirements, not optional implementation details.
 - Secrets come from environment-backed settings and are represented with `SecretStr`.
 - Settings and secret values must never be serialized to logs or API responses.
 - Public errors use stable codes and safe messages; internal exception text is not returned.
-- Private, loopback, link-local, multicast, and metadata-service network targets will be blocked by
-  default when execution is implemented.
+- Private, loopback, link-local, multicast, and metadata-service network targets are blocked by
+  default.
 - Allowed target hosts default to an empty explicit allowlist.
 - Only `GET`, `HEAD`, and `OPTIONS` are enabled by default.
 - State-changing methods require explicit configuration. `DELETE` requires a separate opt-in.
@@ -24,7 +24,16 @@ Security controls are domain requirements, not optional implementation details.
 - Only local JSON Pointer references beginning with `#/` are accepted. HTTP(S), filesystem, and
   `file://` references are rejected, circular references are detected, and no reference is fetched.
 - Raw authorization headers, cookies, API keys, and configured secret values must be redacted.
+- Execution requires an explicit hostname allowlist and validates every final URL plus all resolved
+  IP addresses. Production blocks private, loopback, link-local, multicast, unspecified, reserved,
+  and IPv4-mapped private destinations. Test/development private access requires a separate opt-in.
+- Generated paths cannot replace the trusted origin, traverse directories, embed schemes, or supply
+  protocol-relative URLs. Redirects are inspected but never followed.
+- Generated headers cannot override credentials, host/framing/connection headers, proxy headers, or
+  content type. Server-configured authorization is write-only and omitted from logs and results.
+- Request counts, concurrency, JSON body bytes, response bytes, response excerpts, and all timeout
+  categories are bounded. The HTTP client uses `trust_env=False`.
 
-Phase 3 adds one configured OpenAI provider for structured test generation. It intentionally
-contains no target-API HTTP requests, test execution, response validation, failure explanations, or
-report generation. The default test suite uses fakes and never calls a paid provider.
+Phase 4 adds bounded target execution against explicitly configured hosts. It intentionally contains
+no response assertion evaluation, failure explanations, persistence, or report generation. Tests
+use an in-process local fixture and fake DNS; they never contact the public internet.

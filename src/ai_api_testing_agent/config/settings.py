@@ -37,7 +37,9 @@ class Settings(BaseSettings):
     http_write_timeout_seconds: float = Field(default=15, gt=0, le=300)
     http_pool_timeout_seconds: float = Field(default=5, gt=0, le=120)
     http_max_response_bytes: int = Field(default=1_048_576, ge=1, le=10_485_760)
+    http_max_request_body_bytes: int = Field(default=1_048_576, ge=1, le=10_485_760)
     http_max_redirects: int = Field(default=0, ge=0, le=5)
+    target_api_authorization: SecretStr | None = None
 
     max_openapi_file_bytes: int = Field(default=2_097_152, ge=1, le=10_485_760)
     max_openapi_ref_depth: int = Field(default=20, ge=1, le=100)

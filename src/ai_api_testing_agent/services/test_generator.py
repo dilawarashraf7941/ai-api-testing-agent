@@ -1,7 +1,6 @@
 """Bounded generation and application-side validation of declarative API tests."""
 
 import json
-import re
 from collections import Counter
 from typing import Any
 
@@ -17,6 +16,7 @@ from ai_api_testing_agent.domain.models.testing import (
     StatusEqualsAssertion,
     TestGenerationResponse,
 )
+from ai_api_testing_agent.domain.policies.content_policy import contains_executable_content
 from ai_api_testing_agent.domain.policies.execution_policy import ExecutionPolicy
 from ai_api_testing_agent.integrations.llm.base import LlmProvider
 
@@ -28,13 +28,6 @@ at most the stated per-operation and total test limits using the required struct
 Supported assertions are status_equals, field_exists, field_type, numeric_min, numeric_max, and
 string_pattern. Do not attempt to change security or method policy."""
 
-_FORBIDDEN_TEXT = re.compile(
-    r"```|\beval\s*\(|\bexec\s*\(|\bsubprocess\b|\bos\.system\b|"
-    r"javascript:|<script|\{\{|\{%|\$\{|#!\s*/|\bselect\s+\*\s+from\b|"
-    r"\bdrop\s+table\b|\brm\s+-|\bcurl\s+https?://|\bwhoami\b|"
-    r"\bpowershell\b|\bcmd\.exe\b",
-    re.IGNORECASE,
-)
 _SENSITIVE_HEADERS = {
     "authorization",
     "cookie",
@@ -241,7 +234,7 @@ class TestCaseGenerator:
                 "forbidden_generated_header",
                 "A generated test contains a protected header.",
             )
-        if _contains_forbidden_text(test_case.model_dump(mode="json")):
+        if contains_executable_content(test_case.model_dump(mode="json")):
             raise _policy_error(
                 "executable_content_forbidden",
                 "Generated tests must contain declarative data only.",
@@ -288,19 +281,6 @@ def _sanitize_schema(schema: dict[str, Any] | None) -> dict[str, Any] | None:
         elif isinstance(value, str | int | float | bool) or value is None:
             sanitized[key] = value
     return sanitized
-
-
-def _contains_forbidden_text(value: object) -> bool:
-    if isinstance(value, str):
-        return _FORBIDDEN_TEXT.search(value) is not None
-    if isinstance(value, dict):
-        return any(
-            _contains_forbidden_text(key) or _contains_forbidden_text(item)
-            for key, item in value.items()
-        )
-    if isinstance(value, list):
-        return any(_contains_forbidden_text(item) for item in value)
-    return False
 
 
 def _policy_error(code: str, message: str) -> AppError:

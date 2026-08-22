@@ -3,7 +3,7 @@
 from enum import StrEnum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 
 class HttpMethod(StrEnum):
@@ -25,7 +25,7 @@ class HttpRequest(BaseModel):
     method: HttpMethod
     url: str = Field(min_length=1, max_length=2048)
     headers: dict[str, str] = Field(default_factory=dict)
-    json_body: dict[str, Any] | list[Any] | None = None
+    json_body: JsonValue = None
 
 
 class HttpResponse(BaseModel):

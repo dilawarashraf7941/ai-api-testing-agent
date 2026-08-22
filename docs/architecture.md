@@ -24,10 +24,14 @@ interface. The OpenAI adapter uses the official SDK's Pydantic structured-output
 application then validates the serialized provider response again and enforces operation identity,
 relative paths, HTTP methods, assertion types, content safety, and generation limits.
 
-Future phases will add policy-controlled execution, deterministic validation, sanitized failure
-explanations, and report rendering. Pass/fail decisions will remain deterministic; an LLM may
-propose declarative cases and explain sanitized failures but will not execute code or override
-safety policy.
+The execution service composes a server-owned method policy, final-URL builder, DNS/IP validator,
+header policy, concurrency/request budgets, and a bounded `httpx` transport. The transport disables
+redirect following and ambient proxy settings. Execution results contain only sanitized metadata
+and bounded response excerpts; they do not determine test correctness.
+
+Future phases will add deterministic validation, sanitized failure explanations, and report
+rendering. Pass/fail decisions will remain deterministic; an LLM may propose declarative cases and
+explain sanitized failures but will not execute code or override safety policy.
 
 There is no database, frontend, worker, authentication system, or autonomous loop in the MVP
 foundation.
