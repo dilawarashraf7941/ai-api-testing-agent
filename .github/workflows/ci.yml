@@ -47,9 +47,12 @@ jobs:
         run: python -m pip_audit
 
       - name: Scan repository for secrets
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          docker run --rm
+          --volume "${{ github.workspace }}:/repo"
+          --workdir /repo
+          ghcr.io/gitleaks/gitleaks:v8.28.0
+          git --redact --exit-code=1 --log-opts="--all --no-merges" .
 
       - name: Build production container
         run: docker build --tag ai-api-testing-agent:ci .
