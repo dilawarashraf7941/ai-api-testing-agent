@@ -206,6 +206,7 @@ class TestExecutor:
             status_code=response.status_code,
             response_headers=sanitize_response_headers(response.headers),
             response_excerpt=excerpt,
+            response_body=response.body,
             elapsed_seconds=response.elapsed_seconds,
         )
 

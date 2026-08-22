@@ -33,7 +33,13 @@ Security controls are domain requirements, not optional implementation details.
   content type. Server-configured authorization is write-only and omitted from logs and results.
 - Request counts, concurrency, JSON body bytes, response bytes, response excerpts, and all timeout
   categories are bounded. The HTTP client uses `trust_env=False`.
+- Response validation operates only on the bounded Phase 4 capture and cannot make network or LLM
+  calls. Its JSON paths allow only dotted object keys and numeric array indexes (for example,
+  `$.items[0].id`). Assertions are a fixed discriminated union; arbitrary expressions are rejected.
+- Untrusted regular expressions have a 256-character limit, reject high-risk constructs, and run
+  with a time limit. Schema features that cannot be safely or accurately supported are explicitly
+  skipped rather than treated as successful validation.
 
-Phase 4 adds bounded target execution against explicitly configured hosts. It intentionally contains
-no response assertion evaluation, failure explanations, persistence, or report generation. Tests
-use an in-process local fixture and fake DNS; they never contact the public internet.
+Phase 5 adds deterministic response validation. It intentionally contains no AI explanations,
+persistence, or report generation. Tests use an in-process local fixture and fake DNS; they never
+contact the public internet.

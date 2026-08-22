@@ -1,14 +1,22 @@
 """Strict declarative test-generation and future result contracts."""
 
-import re
 from enum import StrEnum
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+import regex  # type: ignore[import-untyped]
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, model_validator
 
 from ai_api_testing_agent.domain.models.http import HttpMethod
 
 ScalarValue = str | int | float | bool
+JsonPath = Annotated[
+    str,
+    StringConstraints(
+        min_length=3,
+        max_length=500,
+        pattern=r"^\$(?:(?:\.[A-Za-z_][A-Za-z0-9_-]*)|(?:\[(?:0|[1-9]\d*)\])){1,50}$",
+    ),
+]
 
 
 class FieldType(StrEnum):
@@ -30,41 +38,41 @@ class StatusEqualsAssertion(BaseModel):
 class FieldExistsAssertion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
     type: Literal["field_exists"]
-    path: str = Field(min_length=1, max_length=500, pattern=r"^\$(?:\.|\[)")
+    path: JsonPath
 
 
 class FieldTypeAssertion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
     type: Literal["field_type"]
-    path: str = Field(min_length=1, max_length=500, pattern=r"^\$(?:\.|\[)")
+    path: JsonPath
     expected: FieldType
 
 
 class NumericMinAssertion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
     type: Literal["numeric_min"]
-    path: str = Field(min_length=1, max_length=500, pattern=r"^\$(?:\.|\[)")
+    path: JsonPath
     minimum: float
 
 
 class NumericMaxAssertion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
     type: Literal["numeric_max"]
-    path: str = Field(min_length=1, max_length=500, pattern=r"^\$(?:\.|\[)")
+    path: JsonPath
     maximum: float
 
 
 class StringPatternAssertion(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
     type: Literal["string_pattern"]
-    path: str = Field(min_length=1, max_length=500, pattern=r"^\$(?:\.|\[)")
+    path: JsonPath
     pattern: str = Field(min_length=1, max_length=256)
 
     @model_validator(mode="after")
     def validate_pattern(self) -> Self:
         try:
-            re.compile(self.pattern)
-        except re.error as exc:
+            regex.compile(self.pattern)
+        except regex.error as exc:
             raise ValueError("pattern must be a valid regular expression") from exc
         return self
 

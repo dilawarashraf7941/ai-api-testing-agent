@@ -30,6 +30,7 @@ class ExecutionResult(BaseModel):
     status_code: int | None = Field(default=None, ge=100, le=599)
     response_headers: dict[str, str] = Field(default_factory=dict, max_length=200)
     response_excerpt: str | None = Field(default=None, max_length=65_536)
+    response_body: bytes = Field(default=b"", max_length=10_485_760, exclude=True, repr=False)
     elapsed_seconds: float = Field(ge=0)
     classification: str | None = Field(default=None, max_length=100)
     reason: str | None = Field(default=None, max_length=500)

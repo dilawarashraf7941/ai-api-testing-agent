@@ -27,10 +27,13 @@ relative paths, HTTP methods, assertion types, content safety, and generation li
 The execution service composes a server-owned method policy, final-URL builder, DNS/IP validator,
 header policy, concurrency/request budgets, and a bounded `httpx` transport. The transport disables
 redirect following and ambient proxy settings. Execution results contain only sanitized metadata
-and bounded response excerpts; they do not determine test correctness.
+and bounded response excerpts; they do not determine test correctness. The deterministic validation
+service consumes that single bounded capture without another request. It checks status, JSON media
+type and parsing, a deliberately limited OpenAPI response-schema subset, and the fixed assertion
+DSL. Validation never calls an LLM.
 
-Future phases will add deterministic validation, sanitized failure explanations, and report
-rendering. Pass/fail decisions will remain deterministic; an LLM may propose declarative cases and
+Future phases may add sanitized failure explanations and report rendering. Pass/fail decisions
+remain deterministic; an LLM may propose declarative cases and
 explain sanitized failures but will not execute code or override safety policy.
 
 There is no database, frontend, worker, authentication system, or autonomous loop in the MVP
