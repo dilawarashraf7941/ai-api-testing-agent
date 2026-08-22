@@ -14,10 +14,11 @@ Security controls are domain requirements, not optional implementation details.
   configured centrally.
 - LLM output will be treated as untrusted structured data and strictly schema-validated.
 - Generated code will never be evaluated or executed.
-- Uploaded specifications will use bounded parsing and validation; remote references will be
-  rejected by default.
+- Uploaded specifications use file-size, operation-count, reference-depth, and structural-complexity
+  limits. YAML uses `safe_load`; unsupported tags and non-JSON-compatible values are rejected.
+- Only local JSON Pointer references beginning with `#/` are accepted. HTTP(S), filesystem, and
+  `file://` references are rejected, circular references are detected, and no reference is fetched.
 - Raw authorization headers, cookies, API keys, and configured secret values must be redacted.
 
-Phase 1 defines these configuration and policy contracts. It intentionally contains no OpenAPI
-parsing, outbound HTTP, LLM calls, test execution, or report generation.
-
+Phase 2 implements local OpenAPI ingestion. It intentionally contains no outbound HTTP, LLM calls,
+test execution, response validation, or report generation.

@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     http_max_redirects: int = Field(default=0, ge=0, le=5)
 
     max_openapi_file_bytes: int = Field(default=2_097_152, ge=1, le=10_485_760)
+    max_openapi_ref_depth: int = Field(default=20, ge=1, le=100)
+    max_openapi_document_nodes: int = Field(default=50_000, ge=100, le=1_000_000)
     max_endpoints_per_spec: int = Field(default=100, ge=1, le=1_000)
     max_tests_per_operation: int = Field(default=5, ge=1, le=20)
     max_tests_per_run: int = Field(default=100, ge=1, le=1_000)
@@ -73,6 +75,8 @@ class Settings(BaseSettings):
             raise ValueError("contains an unsupported HTTP method") from exc
         if len(parsed) != len(set(parsed)):
             raise ValueError("contains duplicate HTTP methods")
+        if HttpMethod.TRACE in parsed:
+            raise ValueError("TRACE is never permitted for execution")
         return ",".join(method.value for method in parsed)
 
     @property

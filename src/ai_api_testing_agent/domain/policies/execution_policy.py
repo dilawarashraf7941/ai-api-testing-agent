@@ -27,6 +27,8 @@ class ExecutionPolicy(BaseModel):
     @model_validator(mode="after")
     def enforce_method_gates(self) -> Self:
         state_changing = {HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH}
+        if HttpMethod.TRACE in self.allowed_http_methods:
+            raise ValueError("TRACE is never permitted for execution")
         if not self.allow_state_changing_methods and self.allowed_http_methods & state_changing:
             raise ValueError("state-changing methods require explicit opt-in")
         if HttpMethod.DELETE in self.allowed_http_methods and not self.allow_delete_method:

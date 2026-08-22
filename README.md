@@ -6,9 +6,10 @@ responses, and produce readable reports.
 
 ## Current status
 
-Phase 1 (foundation and contracts) is implemented. The application currently exposes only
-`GET /health`. It does **not** parse OpenAPI documents, call an LLM, make outbound HTTP requests,
-generate tests, or create reports.
+Phase 2 (OpenAPI ingestion) is implemented. The application exposes `GET /health` and
+`GET /api/v1/specs/inspect`. The inspection endpoint safely accepts an OpenAPI 3.0/3.1 JSON or YAML
+upload, resolves bounded local references, and returns normalized operations. It does **not** call
+an LLM, make outbound HTTP requests, execute tests, or create reports.
 
 ## Architecture summary
 
@@ -33,6 +34,13 @@ uvicorn ai_api_testing_agent.main:app --reload
 
 Open `http://127.0.0.1:8000/health` to verify liveness. Never place real secrets in committed files.
 
+Inspect a specification with a multipart upload:
+
+```powershell
+curl.exe -X GET http://127.0.0.1:8000/api/v1/specs/inspect `
+  -F "file=@tests/fixtures/openapi/valid-3.0.yaml;type=application/yaml"
+```
+
 Run quality checks:
 
 ```powershell
@@ -41,4 +49,3 @@ ruff check .
 ruff format --check .
 mypy
 ```
-
