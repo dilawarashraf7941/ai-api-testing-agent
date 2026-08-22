@@ -44,3 +44,21 @@ explain sanitized failures but will not execute code or override safety policy.
 
 There is no database, frontend, worker, authentication system, or autonomous loop in the MVP
 foundation.
+
+## Packaging and delivery
+
+The container uses a multi-stage Python 3.12 slim build. The builder creates an application wheel;
+the runtime installs from that wheel, contains no source checkout or test suite, and runs Uvicorn as
+an unprivileged user. Runtime configuration and secrets are injected after the image is built. The
+container exposes port 8000 and checks `/health` without adding a command-line HTTP dependency.
+
+GitHub Actions reproduces the project quality gates on pushes and pull requests: Ruff, mypy, pytest
+with coverage, `pip-audit`, Gitleaks, and a production Docker build. Tests use fake boundaries and
+need no provider credential. This pipeline builds and verifies artifacts but does not deploy them.
+
+## Deployment boundaries
+
+The service is stateless and designed to sit behind a TLS-terminating reverse proxy. Production
+operators remain responsible for authentication at the edge, distributed rate limiting, egress
+firewalling, resource limits, secret injection, telemetry retention, and secure report storage.
+Application URL controls complement rather than replace network-level egress policy.

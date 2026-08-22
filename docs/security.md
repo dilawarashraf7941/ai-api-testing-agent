@@ -46,3 +46,27 @@ Security controls are domain requirements, not optional implementation details.
 
 Phase 6 adds canonical JSON and derived Markdown reporting. It intentionally contains no AI
 explanations or persistence. Tests use fixtures and fakes and never contact the public internet.
+
+## Supply-chain and delivery checks
+
+- Runtime, development, and security dependencies are separated in `pyproject.toml` and directly
+  pinned. `pip-audit` checks the installed dependency graph against known vulnerability advisories.
+- Gitleaks scans repository content and history for likely credentials. It complements `.gitignore`
+  and code review; it cannot prove that arbitrary business data is non-sensitive.
+- CI needs no OpenAI or target credential. Workflow permissions are read-only and no secrets are
+  printed by project commands.
+- `.dockerignore` excludes Git metadata, local environments, caches, tests, coverage, reports, and
+  `.env` files. The runtime image uses a non-root account and includes only installed wheels.
+
+## Residual risks
+
+- DNS validation and TCP connection are separate operations; transport-level IP pinning is not yet
+  implemented, leaving a DNS rebinding race.
+- Application checks do not replace a production egress firewall, reverse-proxy request limits,
+  authentication, or distributed rate limiting.
+- Dependency and secret scanners can have false negatives and require routine version/database
+  updates.
+- Report redaction knows configured secrets and protected transport headers, not every possible
+  sensitive value in arbitrary business response bodies.
+- The base image tag is maintained and intentionally receives upstream patch refreshes; deployments
+  requiring byte-for-byte image reproduction should additionally pin an approved image digest.

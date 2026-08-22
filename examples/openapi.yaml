@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info:
+  title: Example Pet API
+  version: 1.0.0
+servers:
+  - url: https://api.example.test
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      summary: List pets
+      responses:
+        "200":
+          description: A list of pets
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name]
+                      properties:
+                        id:
+                          type: string
+                        name:
+                          type: string

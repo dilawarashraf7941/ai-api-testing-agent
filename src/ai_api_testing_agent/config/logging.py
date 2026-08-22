@@ -33,9 +33,11 @@ class SecretRedactionFilter(logging.Filter):
 
 def configure_logging(settings: Settings) -> None:
     """Configure concise logging without serializing application settings."""
-    secret_values = (
-        [settings.llm_api_key.get_secret_value()] if settings.llm_api_key is not None else []
-    )
+    secret_values = []
+    if settings.llm_api_key is not None:
+        secret_values.append(settings.llm_api_key.get_secret_value())
+    if settings.target_api_authorization is not None:
+        secret_values.append(settings.target_api_authorization.get_secret_value())
     handler = logging.StreamHandler()
     handler.addFilter(SecretRedactionFilter(secret_values))
     handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s"))

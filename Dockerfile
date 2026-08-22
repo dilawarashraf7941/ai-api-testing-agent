@@ -1,0 +1,34 @@
+FROM python:3.12-slim-bookworm AS builder
+
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+COPY pyproject.toml README.md ./
+COPY src ./src
+RUN python -m pip install --upgrade pip==26.2.1 && \
+    python -m pip wheel --wheel-dir /wheels .
+
+FROM python:3.12-slim-bookworm AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    APP_ENV=production \
+    APP_HOST=0.0.0.0 \
+    APP_PORT=8000
+
+RUN addgroup --system app && adduser --system --ingroup app --home /app app
+WORKDIR /app
+COPY --from=builder /wheels /wheels
+RUN python -m pip install --upgrade pip==26.2.1 && \
+    python -m pip install --no-index /wheels/* && \
+    rm -rf /wheels
+
+USER app
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+
+CMD ["python", "-m", "uvicorn", "ai_api_testing_agent.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

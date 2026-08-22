@@ -1,0 +1,53 @@
+{
+  "metadata": {
+    "run_id": "example-run",
+    "started_at": "2026-01-01T00:00:00Z",
+    "completed_at": "2026-01-01T00:00:00.125Z",
+    "duration_seconds": 0.125,
+    "environment": "demo",
+    "tool": "AI API Testing Agent",
+    "version": "0.1.0"
+  },
+  "specification": {
+    "openapi_version": "3.1.0",
+    "endpoint_count": 1,
+    "tested_operation_count": 1,
+    "skipped_operation_count": 0
+  },
+  "target_origin": "https://api.example.test",
+  "status": "PASS",
+  "summary": {
+    "total_tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "blocked": 0,
+    "skipped": 0,
+    "execution_errors": 0,
+    "validation_errors": 0
+  },
+  "results": [
+    {
+      "test_case_id": "list-pets-200",
+      "test_name": "List pets successfully",
+      "method": "GET",
+      "relative_path": "/pets",
+      "execution_status": "PASSED_EXECUTION",
+      "validation_status": "PASSED",
+      "expected_status_codes": [200],
+      "actual_status_code": 200,
+      "content_type_result": {
+        "status": "PASSED",
+        "reason": "JSON Content-Type and body are valid."
+      },
+      "schema_result": {
+        "status": "PASSED",
+        "reason": "Response matches its schema."
+      },
+      "assertion_results": [],
+      "failure_reasons": [],
+      "safety_warnings": [],
+      "response_excerpt": "{\"items\":[{\"id\":\"pet-1\",\"name\":\"Ada\"}]}",
+      "elapsed_seconds": 0.125
+    }
+  ]
+}

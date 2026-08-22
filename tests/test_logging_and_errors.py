@@ -7,7 +7,8 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 from ai_api_testing_agent.api.error_handlers import register_error_handlers
-from ai_api_testing_agent.config.logging import SecretRedactionFilter
+from ai_api_testing_agent.config.logging import SecretRedactionFilter, configure_logging
+from ai_api_testing_agent.config.settings import Settings
 from ai_api_testing_agent.domain.policies.redaction_policy import RedactionPolicy
 
 
@@ -29,6 +30,16 @@ def test_redaction_policy_does_not_serialize_secrets() -> None:
 
     assert secret not in policy.model_dump_json()
     assert policy.redact_text(f"token={secret}") == "token=[REDACTED]"
+
+
+def test_logging_configuration_redacts_target_authorization(capsys: object) -> None:
+    secret = "Bearer target-credential"
+    configure_logging(Settings(_env_file=None, target_api_authorization=secret))
+    logging.getLogger("target-secret-test").error("target authorization=%s", secret)
+
+    captured = capsys.readouterr()  # type: ignore[attr-defined]
+    assert secret not in captured.err
+    assert "[REDACTED]" in captured.err
 
 
 def test_unexpected_error_response_is_safe() -> None:
